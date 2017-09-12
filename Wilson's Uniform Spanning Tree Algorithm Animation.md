@@ -1,7 +1,6 @@
-![](img/wilson/wilson.gif)
-
-
 > Make gif animations of Wilson's uniform spanning tree algorithm and the depth-first search algorithm.
+
+![](img/wilson/wilson.gif)
 
 
 ## How to use this program
@@ -29,7 +28,7 @@ Currently the most efficient algorithm is the one proposed in Wilson's paper
 
 It's a random algorithm, which means some times you may be very lucky to get an UST quickly, or you may wait forever. But this algorithm will terminate in finite steps with probability one (note: this does not exclude the possibility of running forever, think about this), and it performs really well in most cases.
 
-The key to understand Wilson's algorithm is the so called [loop erased random wwalk](https://en.wikipedia.org/wiki/Loop-erased_random_walk), that is, once the random walk visits a vertex that already exists in its path, the walk immediately erase the loop formed by the two visits and continue the walk from this vertex. Just see the gif animation if you don't understand this, it's obvious to see what "loop erased random walk" means from the animation.
+The key to understand Wilson's algorithm is the so called [loop erased random walk](https://en.wikipedia.org/wiki/Loop-erased_random_walk), that is, once the random walk visits a vertex that already exists in its path, the walk immediately erase the loop formed by the two visits and continue the walk from this vertex. Just see the gif animation if you don't understand this, it's obvious to see what "loop erased random walk" means from the animation.
 
 The algorithm runs as follows:
 
@@ -46,7 +45,7 @@ For the proof of the correctness of this algorithm see Wilson's original paper o
 
 ## How did it come out
 
-This project is motivated by Mike Bostock's wonderful [Javascript animation](https://bl.ocks.org/mbostock/11357811), and also many other nice animations on his website. I learned Wilson's algorithm about 7 years ago and had the idea of writing a python version to produce GIF animations the first sight when I saw Mike's page, but rendering a GIF image which possibly consists of thousands of frames is definitely a formidable task. It's about one year ago when I occasionally touched the GIF89a specification that finally realized the approach of encoding the frames bits and bytes.
+This project is motivated by Mike Bostock's wonderful [Javascript animation](https://bl.ocks.org/mbostock/11357811), and also many other nice animations on his website. I learned Wilson's algorithm about 7 years ago and had the idea of writing a python version to produce GIF animations the first sight when I saw Mike's page, but rendering a GIF image which possibly consists of thousands of frames is definitely a formidable task. It's about one year ago when I occasionally touched the GIF89a specification and finally realized the approach of encoding the whole animation into a byte stream.
 
 
 ## About the code
@@ -81,7 +80,7 @@ The best and possibly the only reference you will need is [What's in a GIF](http
 
 ## Things you should know when implementing your GIF encoder with python
 
-In this section I'll give a not so detailed introduction to the GIF89a specfication, you should always refer to [What's in a GIF](http://giflib.sourceforge.net/whatsinagif/index.html) when you have difficulties understanding my words.
+In this section I'll give a not-so-detailed introduction to the GIF89a specification, you should always refer to [What's in a GIF](http://giflib.sourceforge.net/whatsinagif/index.html) when you have difficulties understanding my words.
 
 > **Structure of a GIF File**
 >
@@ -89,9 +88,9 @@ In this section I'll give a not so detailed introduction to the GIF89a specficat
 > 2. Then follows immediately with 7 bytes - the `logical screen descriptor`, which specify the width & height of the image and the size of the `global color table`.
 > 3. Then follows immediately with the `global color table`.
 > 4. Then comes with the actual data of the frames. The data of each frame is further divided into 3 parts:
->     i. firstly the `graphics control block`, which specifies the delay and transparent color of this frame.
->     ii. then comes with the `image descriptor`, which specifies the relative position of this frame in the image window as well as the size of the `local color table`. We will not use any `local color table` in our program.
->     iii. Finally the LZW-encoded pixel data of the frame.
+>     1. firstly the `graphics control block`, which specifies the delay and transparent color of this frame.
+>     2. then comes with the `image descriptor`, which specifies the relative position of this frame in the image window as well as the size of the `local color table`. We will not use any `local color table` in our program.
+>     3. Finally the LZW-encoded pixel data of the frame.
 > 5. The image file ends with a single byte `0x3B`.
 
 **Note**: the description above does not apply to all GIF images, there can be some variations, for example:
@@ -111,7 +110,7 @@ Now we explain the details of each part.
 
 #### The head GIF89a
 
-In python you should write it as
+In python you may write it like
 
 	struct.pack('6s', b'GIF89a')
     
@@ -123,16 +122,16 @@ Example:
 
 	struct.pack('<2H3B', width, height, 0b10010001, 0, 0)
     
-Here you shoud note the format string `<` (little endian). For GIF images you should imagine you are reading a text consists of many bytes: **you always read from left to right (amounts to lower address to higher address)**. This is helpful to remember why GIF spec puts the lower byte of an `unsigned short` at left (lower address), and the LZW-encoded image data also increases from lower bits to higher bits.
+Here you shoud note the format string `<` (little endian).
 
-The following byte `0b10010001` is called a packed field. Let's read it from the left:
+The byte `0b10010001` is called a packed field. Let's read it from the left:
 
 1. The first bit 1 means we have a `global color table`.
 2. The next 3 bits specify the `color depth`. You need not care about what they mean, modern decoders like firefox and chrome do not use them.
 3. The 5-th bit is the `sort flag` and is not used today, always set to 0.
 4. The ending 3 bits represent an integer x in range 0-7, x specifies the size of the `global color table` is `2**(x+1)`.
 
-The final two bytes are of little importance and will not be explained here.
+The final two bytes are of little importance and won't be explained here.
 
 #### Global color table
 
