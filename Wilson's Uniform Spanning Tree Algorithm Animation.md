@@ -1,4 +1,4 @@
-> Make gif animations of Wilson's uniform spanning tree algorithm and the depth-first search algorithm.
+> Make gif animations of Wilson's uniform spanning tree algorithm and the depth/breadth - first search algorithm.
 
 ![](img/wilson/wilson.gif)
 
