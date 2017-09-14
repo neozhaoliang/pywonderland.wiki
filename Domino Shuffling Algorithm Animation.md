@@ -46,7 +46,7 @@ Compare this question with the Wilson algorithm animation in this repo, basicall
 >
 > 1. Find all bad blocks in `T`, remove all the pairs of dominoes in them.
 >
-> 2. For each domino `d` that remains in `T`, move `d` one step according to its orientation. The orientation of a domino `d` is determined by the following rule: find the unique 2x2 black block `B` that contains `d`, move `d` to the oppsite position in `D`.
+> 2. For each domino `d` that remains in `T`, move `d` one step according to its orientation. The orientation of a domino `d` is determined by the following rule: find the unique 2x2 black block `B` that contains `d`, move `d` to the oppsite position in `B`.
 >
 > 3. It can be proven that after the moves the holes can be filled up by disjoint 2x2 black blocks in a unique way (this assertion is the crux of this algo), we use either a pair of horizontal or vertical dominoes to tile each block.
 >
